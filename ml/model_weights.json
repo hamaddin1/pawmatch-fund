@@ -1,0 +1,22 @@
+{
+ "weights": [
+  2.280958713672357,
+  1.9213678659696851,
+  1.4890909451167031,
+  1.379814035201801,
+  0.47379367601700334,
+  0.532417000960517
+ ],
+ "bias": -6.247006084172318,
+ "features": [
+  "home",
+  "energy",
+  "kids",
+  "budget",
+  "time",
+  "experience"
+ ],
+ "seed": 42,
+ "synthetic": true,
+ "note": "Compatibility estimate trained on synthetic data; not an adoption probability."
+}

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ff1Gw0ZebaqZIunRyUq5mWF3COOYGwyBKiFGb2pdFcw='; img-src data:; base-uri 'none'; form-action 'none'">
+<title>PawMatch Fund — AI Fur Good demo</title>
+<style>
+:root{--ink:#26221d;--muted:#6f675c;--brand:#e86a17;--brand-dark:#c2540e;--bg:#fff8f0;--card:#fff;--line:#f0e2d3;--good:#1e7d4f;--warn:#9a3412}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:820px;margin:auto;padding:20px 16px 48px}
+h1{font-size:34px;margin:8px 0 4px}h2{font-size:20px;margin:0 0 10px}
+.lede{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 20px #0001;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600}
+select,input{width:100%;padding:11px;border-radius:9px;border:1px solid #d8cbb8;margin-top:5px;font-size:16px;background:#fff}
+button{background:var(--brand);color:#fff;border:0;padding:13px 22px;border-radius:11px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:hover{background:var(--brand-dark)}
+button.secondary{background:#fff;color:var(--brand-dark);border:2px solid var(--brand);width:auto;padding:8px 16px;font-size:14px;margin-top:0}
+button:disabled{background:#cbb9a3;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb37a;outline-offset:2px}
+.langbar{display:flex;justify-content:flex-end;gap:8px}
+.pet{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fffdfa}
+.pet-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pet h3{margin:0;font-size:20px}
+.score{font-size:26px;font-weight:800;color:var(--brand)}
+.bar{height:10px;background:#f3e7d8;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,var(--brand));border-radius:99px}
+.why{margin:8px 0;padding-left:20px;color:#453d33}
+.warn{color:var(--warn);font-weight:600}
+.unlock{background:#eaf7f0;border:1px solid #bfe6d2;color:#14532d;border-radius:11px;padding:11px 13px;margin-top:10px}
+.small{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tablewrap{overflow-x:auto}
+[dir=rtl] .why{padding-left:0;padding-right:20px}
+[dir=rtl] th,[dir=rtl] td{text-align:right}
+@media(max-width:520px){h1{font-size:28px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<div class="langbar" role="group" aria-label="Language">
+<button type="button" class="secondary" data-lang="en" aria-pressed="true">English</button>
+<button type="button" class="secondary" data-lang="ur" aria-pressed="false">Roman Urdu</button>
+<button type="button" class="secondary" data-lang="urd" aria-pressed="false">اردو</button>
+</div>
+<h1>🐾 PawMatch Fund</h1>
+<p class="lede" id="lede"></p>
+
+<section class="card" aria-labelledby="home-h">
+<h2 id="home-h"></h2>
+<div class="grid">
+<label><span data-i18n="home"></span>
+<select id="home"><option value="0" data-i18n="apartment"></option><option value="1" data-i18n="house"></option><option value="2" data-i18n="yard"></option></select></label>
+<label><span data-i18n="activity"></span>
+<select id="act"><option value="0" data-i18n="calm"></option><option value="1" selected data-i18n="moderate"></option><option value="2" data-i18n="active"></option></select></label>
+<label><span data-i18n="kids"></span>
+<select id="kids"><option value="0" data-i18n="none"></option><option value="1" data-i18n="older"></option><option value="2" data-i18n="young"></option></select></label>
+<label><span data-i18n="experience"></span>
+<select id="exp"><option value="0" data-i18n="first"></option><option value="1" data-i18n="some"></option><option value="2" data-i18n="experienced"></option></select></label>
+<label><span data-i18n="hours"></span>
+<input id="hrs" type="number" min="0" max="16" step="0.5" value="3"></label>
+<label><span data-i18n="budget"></span>
+<input id="bud" type="number" min="0" max="2000" step="10" value="150"></label>
+</div>
+<button type="button" id="findBtn"></button>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="all-h">
+<h2 id="all-h"></h2>
+<div id="allPets"></div>
+</section>
+
+<section class="card" aria-labelledby="fund-h">
+<h2 id="fund-h"></h2>
+<p id="fundText"></p>
+<div class="stats">
+<div class="stat"><b>RM0</b><span class="small" data-i18n="statCost"></span></div>
+<div class="stat"><b>1 meal</b><span class="small" data-i18n="statMeal"></span></div>
+<div class="stat"><b>Static</b><span class="small" data-i18n="statHost"></span></div>
+</div>
+<p class="small" id="honesty"></p>
+</section>
+</main>
+
+<script>
+// PawMatch Fund v3 — learned logistic model (weights from ml/train_model.py,
+// seed 42, SYNTHETIC training data). Score = compatibility estimate,
+// NOT an adoption probability. Sponsor funding here is SIMULATED for the
+// demo; no real sponsor partnership or payment exists yet.
+const MODEL = {w:[2.2810,1.9214,1.4891,1.3798,0.4738,0.5324], b:-6.2470};
+const PETS = [
+  {id:"milo", name:"Milo",  kind:"Cat", trait:"calm, apartment-friendly", home:0, energy:0, kidSafe:1, monthlyCost:70,  careHrs:1, expNeed:0, mealRM:2, emoji:"🐱", kindUr:"Billi", traitUr:"pur-sukoon, apartment ke liye mozoon", kindUrd:"بلی", traitUrd:"پرسکون، اپارٹمنٹ کے لیے موزوں"},
+  {id:"bella",name:"Bella", kind:"Dog", trait:"playful, loves a yard",    home:2, energy:2, kidSafe:2, monthlyCost:180, careHrs:3, expNeed:1, mealRM:5, emoji:"🐶", kindUr:"Kutta", traitUr:"khelne wala, sehan pasand hai", kindUrd:"کتا", traitUrd:"کھیلنے والا، صحن پسند ہے"},
+  {id:"kopi", name:"Kopi",  kind:"Cat", trait:"gentle with children",     home:1, energy:1, kidSafe:2, monthlyCost:90,  careHrs:1.5,expNeed:0, mealRM:3, emoji:"🐱", kindUr:"Billi", traitUr:"bachon ke saath narm", kindUrd:"بلی", traitUrd:"بچوں کے ساتھ نرم"},
+  {id:"raja", name:"Raja",  kind:"Dog", trait:"active hiking buddy",      home:2, energy:2, kidSafe:1, monthlyCost:200, careHrs:4, expNeed:2, mealRM:6, emoji:"🐕", kindUr:"Kutta", traitUr:"active, sair ka saathi", kindUrd:"کتا", traitUrd:"فعال، سیر کا ساتھی"},
+  {id:"siti", name:"Siti",  kind:"Cat", trait:"quiet senior, lap cat",    home:0, energy:0, kidSafe:2, monthlyCost:60,  careHrs:1, expNeed:0, mealRM:2, emoji:"🐈", kindUr:"Billi", traitUr:"khamosh buzurg billi, god pasand", kindUrd:"بلی", traitUrd:"خاموش بزرگ بلی، گود پسند"},
+  {id:"ahboy",name:"Ah Boy",kind:"Dog", trait:"easy-going family dog",    home:1, energy:1, kidSafe:2, monthlyCost:140, careHrs:2.5,expNeed:1, mealRM:4, emoji:"🐶", kindUr:"Kutta", traitUr:"aasan mizaj khandani kutta", kindUrd:"کتا", traitUrd:"آسان مزاج خاندانی کتا"}
+];
+const T = {
+en:{lede:"Find a rescue pet who fits your home — every strong match makes you eligible for a sponsor-funded shelter meal. No money is asked from you up front.",
+homeH:"Tell us about your home",home:"Home",apartment:"Apartment",house:"House",yard:"House + yard",
+activity:"Your activity",calm:"Calm",moderate:"Moderate",active:"Very active",kids:"Kids at home",none:"None",
+older:"Older kids",young:"Young kids",experience:"Pet experience",first:"First pet",some:"Some experience",
+experienced:"Experienced",hours:"Hours/day you can give",budget:"Budget (RM / month)",find:"Find my matches",
+allH:"All six pets compared",fundH:"How the funding works",
+fund:"Sponsors would pledge a small amount for every verified strong match (60%+ compatibility). In this demo the sponsor meal is simulated — no real sponsor or payment exists yet. The model runs on your phone, so inference costs nothing.",
+statCost:"inference cost per match (model runs on your phone)",statMeal:"eligible per strong match (simulated in demo)",
+statHost:"hosting — no server to pay for",
+honesty:"Honesty note: sample pet profiles; the model was trained on documented synthetic data (PetFinder.my must not be scraped, per competition rules). The % is a compatibility estimate, not a probability that an adoption will succeed. Always meet the pet and talk to the shelter before adopting.",
+compat:"compatibility",cost:"Estimated care cost",perMonth:"/month",
+whyHome:n=>`your home type suits ${n}`,whyEnergy:()=>"energy levels match yours",
+whyKids:()=>"known to be gentle with kids",whyBudget:()=>"monthly cost fits your budget",
+whyTime:()=>"your daily time covers the care needed",whyExp:()=>"your experience fits this pet",
+warnBudget:()=>"monthly cost is above your budget",warnKids:()=>"not yet proven with young kids",
+warnTime:()=>"needs more daily time than you have",warnExp:()=>"needs a more experienced owner",
+warnHome:()=>"your home may be too small for this pet",warnEnergy:()=>"energy level differs a lot from yours",
+strong:(n,rm)=>`🎉 Strong match with <b>${n}</b> — eligible for <b>RM${rm}</b> of sponsor-funded shelter food (simulated in this demo).`,
+weak:"No strong match yet (60%+ needed), so no sponsor meal eligibility this time. A closer fit protects both you and the pet.",
+claim:"Claim sponsor meal (demo)",claimed:"Meal already claimed for this pet (demo record saved on this device).",
+pet:"Pet",type:"Type",trait:"Temperament",meal:"Meal",eligibleMeal:rm=>`Eligible for RM${rm} sponsor meal (simulated).`,notEligible:"Below 60% — no sponsor meal eligibility for this pet."},
+ur:{lede:"Apne ghar ke mutabiq rescue pet dhoonden — har strong match par shelter ke liye sponsor khana eligible hota hai. Aap se pehle paisa nahi manga jata.",
+homeH:"Apne ghar ke baare mein batayen",home:"Ghar",apartment:"Apartment",house:"Ghar",yard:"Ghar + sehan",
+activity:"Aap ki activity",calm:"Pur-sukoon",moderate:"Darmiyani",active:"Bohat active",kids:"Ghar mein bachay",none:"Koi nahi",
+older:"Baray bachay",young:"Chhotay bachay",experience:"Pet ka tajurba",first:"Pehla pet",some:"Kuch tajurba",
+experienced:"Tajurba-kaar",hours:"Roz kitne ghantay de sakte hain",budget:"Budget (RM / mahina)",find:"Mere matches dhoondo",
+allH:"Chhay pets ka muqabla",fundH:"Funding kaise kaam karti hai",
+fund:"Sponsors har verified strong match (60%+ compatibility) par chhoti raqam denge. Is demo mein sponsor khana simulated hai — abhi koi asal sponsor ya payment nahi hai. Model aap ke phone par chalta hai, is liye kharcha zero hai.",
+statCost:"har match ka kharcha (model phone par chalta hai)",statMeal:"strong match par eligible (demo mein simulated)",
+statHost:"hosting — server ka kharcha nahi",
+honesty:"Saaf baat: ye sample pet profiles hain; model documented synthetic data par train hua hai (competition rules ke mutabiq PetFinder.my scrape nahi kar sakte). % compatibility ka andaza hai, adoption kamyab honay ki probability nahi. Adopt karne se pehle pet se milen aur shelter se baat karen.",
+compat:"compatibility",cost:"Andazan dekh-bhaal kharcha",perMonth:"/mahina",
+whyHome:n=>`aap ka ghar ${n} ke liye mozoon hai`,whyEnergy:()=>"energy level aap jaisa hai",
+whyKids:()=>"bachon ke saath narm hai",whyBudget:()=>"mahana kharcha budget mein hai",
+whyTime:()=>"aap ka roz ka waqt dekh-bhaal ke liye kaafi hai",whyExp:()=>"aap ka tajurba is pet ke mutabiq hai",
+warnBudget:()=>"mahana kharcha budget se zyada hai",warnKids:()=>"chhotay bachon ke saath abhi proven nahi",
+warnTime:()=>"aap ke waqt se zyada dekh-bhaal chahiye",warnExp:()=>"zyada tajurba-kaar malik chahiye",
+warnHome:()=>"aap ka ghar is pet ke liye chhota ho sakta hai",warnEnergy:()=>"energy level aap se bohat mukhtalif hai",
+strong:(n,rm)=>`🎉 <b>${n}</b> ke saath strong match — <b>RM${rm}</b> sponsor khana eligible hai (demo mein simulated).`,
+weak:"Abhi strong match nahi (60%+ chahiye), is liye sponsor khana eligible nahi. Behtar fit aap aur pet dono ki hifazat karta hai.",
+claim:"Sponsor khana claim karen (demo)",claimed:"Is pet ka khana pehle claim ho chuka hai (record is device par save hai).",
+pet:"Pet",type:"Qisam",trait:"Mizaj",meal:"Khana",eligibleMeal:rm=>`RM${rm} sponsor khana eligible hai (simulated).`,notEligible:"60% se kam — is pet ke liye sponsor khana eligible nahi."},
+urd:{lede:"اپنے گھر کے مطابق ریسکیو پالتو تلاش کریں — ہر مضبوط میچ پر شیلٹر کے لیے اسپانسر کھانا اہل ہوتا ہے۔ آپ سے پہلے رقم نہیں مانگی جاتی۔",
+homeH:"اپنے گھر کے بارے میں بتائیں",home:"گھر",apartment:"اپارٹمنٹ",house:"گھر",yard:"گھر + صحن",
+activity:"آپ کی سرگرمی",calm:"پرسکون",moderate:"درمیانی",active:"بہت فعال",kids:"گھر میں بچے",none:"کوئی نہیں",
+older:"بڑے بچے",young:"چھوٹے بچے",experience:"پالتو کا تجربہ",first:"پہلا پالتو",some:"کچھ تجربہ",
+experienced:"تجربہ کار",hours:"روز کتنے گھنٹے دے سکتے ہیں",budget:"بجٹ (RM / مہینہ)",find:"میرے میچ تلاش کریں",
+allH:"چھ پالتوؤں کا موازنہ",fundH:"فنڈنگ کیسے کام کرتی ہے",
+fund:"اسپانسر ہر تصدیق شدہ مضبوط میچ (60%+ مطابقت) پر چھوٹی رقم دیں گے۔ اس ڈیمو میں اسپانسر کھانا simulated ہے — ابھی کوئی اصل اسپانسر یا ادائیگی نہیں ہے۔ ماڈل آپ کے فون پر چلتا ہے، اس لیے خرچ صفر ہے۔",
+statCost:"ہر میچ کا خرچ (ماڈل فون پر چلتا ہے)",statMeal:"مضبوط میچ پر اہل (ڈیمو میں simulated)",
+statHost:"ہوسٹنگ — سرور کا خرچ نہیں",
+honesty:"صاف بات: یہ نمونہ پروفائلز ہیں؛ ماڈل دستاویزی synthetic ڈیٹا پر تربیت یافتہ ہے (مقابلے کے اصولوں کے مطابق PetFinder.my اسکریپ نہیں کر سکتے)۔ فیصد مطابقت کا اندازہ ہے، گود لینے کی کامیابی کا امکان نہیں۔ گود لینے سے پہلے پالتو سے ملیں اور شیلٹر سے بات کریں۔",
+compat:"مطابقت",cost:"اندازاً دیکھ بھال خرچ",perMonth:"/مہینہ",
+whyHome:n=>`آپ کا گھر ${n} کے لیے موزوں ہے`,whyEnergy:()=>"توانائی کی سطح آپ جیسی ہے",
+whyKids:()=>"بچوں کے ساتھ نرم ہے",whyBudget:()=>"ماہانہ خرچ بجٹ میں ہے",
+whyTime:()=>"آپ کا روز کا وقت دیکھ بھال کے لیے کافی ہے",whyExp:()=>"آپ کا تجربہ اس پالتو کے مطابق ہے",
+warnBudget:()=>"ماہانہ خرچ بجٹ سے زیادہ ہے",warnKids:()=>"چھوٹے بچوں کے ساتھ ابھی ثابت نہیں",
+warnTime:()=>"آپ کے وقت سے زیادہ دیکھ بھال چاہیے",warnExp:()=>"زیادہ تجربہ کار مالک چاہیے",
+warnHome:()=>"آپ کا گھر اس پالتو کے لیے چھوٹا ہو سکتا ہے",warnEnergy:()=>"توانائی کی سطح آپ سے بہت مختلف ہے",
+strong:(n,rm)=>`🎉 <b>${n}</b> کے ساتھ مضبوط میچ — <b>RM${rm}</b> اسپانسر کھانا اہل ہے (ڈیمو میں simulated)۔`,
+weak:"ابھی مضبوط میچ نہیں (60%+ چاہیے)، اس لیے اسپانسر کھانا اہل نہیں۔ بہتر فٹ آپ اور پالتو دونوں کی حفاظت کرتا ہے۔",
+claim:"اسپانسر کھانا کلیم کریں (ڈیمو)",claimed:"اس پالتو کا کھانا پہلے کلیم ہو چکا ہے (ریکارڈ اس ڈیوائس پر محفوظ ہے)۔",
+pet:"پالتو",type:"قسم",trait:"مزاج",meal:"کھانا",
+eligibleMeal:rm=>`RM${rm} اسپانسر کھانا اہل ہے (simulated)۔`,notEligible:"60% سے کم — اس پالتو کے لیے اسپانسر کھانا اہل نہیں۔"}
+};
+let lang = "en";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function clampUser(u){
+  const c=(v,lo,hi,d)=>{v=+v; return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;};
+  return {home:c(u.home,0,2,0),act:c(u.act,0,2,1),kids:c(u.kids,0,2,0),
+          exp:c(u.exp,0,2,0),hrs:c(u.hrs,0,16,3),bud:c(u.bud,0,2000,150)};
+}
+function fitFeatures(pet,user){
+  return [
+    1-Math.abs(pet.home-user.home)/2,
+    1-Math.abs(pet.energy-user.act)/2,
+    user.kids===0?1:(pet.kidSafe>=user.kids?1:0.25),
+    user.bud>=pet.monthlyCost?1:Math.max(0,user.bud/Math.max(1,pet.monthlyCost)),
+    user.hrs>=pet.careHrs?1:Math.max(0,user.hrs/Math.max(0.1,pet.careHrs)),
+    user.exp>=pet.expNeed?1:0.4
+  ];
+}
+function scorePet(pet,user,t){
+  const f=fitFeatures(pet,user);
+  const z=MODEL.b+f.reduce((s,v,i)=>s+v*MODEL.w[i],0);
+  const p=1/(1+Math.exp(-z));
+  const why=[],warn=[];
+  if(f[0]===1)why.push(t.whyHome(pet.name)); if(f[0]===0)warn.push(t.warnHome());
+  if(f[1]===1)why.push(t.whyEnergy()); if(f[1]===0)warn.push(t.warnEnergy());
+  if(user.kids>0&&f[2]===1)why.push(t.whyKids()); if(user.kids>0&&f[2]<1)warn.push(t.warnKids());
+  if(f[3]===1)why.push(t.whyBudget()); else warn.push(t.warnBudget());
+  if(f[4]===1)why.push(t.whyTime()); else warn.push(t.warnTime());
+  if(f[5]===1)why.push(t.whyExp()); else warn.push(t.warnExp());
+  return {pet,p,why,warn,eligible:p>=0.6};
+}
+function rankPets(user,t){return PETS.map(pet=>scorePet(pet,user,t||T.en)).sort((a,b)=>b.p-a.p);}
+
+// Sponsor claim: one claim per pet per device (demo record in localStorage).
+function claimKey(id){return "pawmatch_claim_"+id;}
+function hasClaimed(id){try{return !!localStorage.getItem(claimKey(id));}catch(e){return false;}}
+function claimStatus(id){
+  try{const v=localStorage.getItem(claimKey(id)); if(!v)return null;
+    try{return JSON.parse(v);}catch(e){return {pet:id,at:v,status:"simulated-claimed"};}}catch(e){return null;}
+}
+function claimMeal(id,user){
+  const pet=PETS.find(p=>p.id===id);
+  if(!pet)return false;                       // unknown pet: invalid claim
+  if(hasClaimed(id))return false;             // duplicate claim
+  const u=user?clampUser(user):readUser();
+  if(scorePet(pet,u,T.en).p<0.6)return false; // ineligible: invalid claim
+  try{localStorage.setItem(claimKey(id),JSON.stringify(
+    {pet:id,at:new Date().toISOString(),status:"simulated-claimed",mealRM:pet.mealRM}));}catch(e){}
+  render(); return true;
+}
+
+function readUser(){
+  return clampUser({home:document.getElementById("home").value,act:document.getElementById("act").value,
+    kids:document.getElementById("kids").value,exp:document.getElementById("exp").value,
+    hrs:document.getElementById("hrs").value,bud:document.getElementById("bud").value});
+}
+function render(){
+  const t=T[lang], user=readUser(), ranked=rankPets(user,t), top=ranked[0];
+  let html="";
+  ranked.slice(0,3).forEach((r,i)=>{
+    const pct=Math.floor(r.p*100);
+    html+=`<article class="pet"><div class="pet-head"><h3>${r.pet.emoji} ${i+1}. ${esc(r.pet.name)} <span class="small">(${esc(lang==="urd"?r.pet.kindUrd:lang==="ur"?r.pet.kindUr:r.pet.kind)} — ${esc(lang==="urd"?r.pet.traitUrd:lang==="ur"?r.pet.traitUr:r.pet.trait)})</span></h3>
+    <span class="score">${pct}%</span></div>
+    <div class="bar" role="img" aria-label="${pct}% ${t.compat}"><i style="width:${pct}%"></i></div>
+    <ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join("")}${r.warn.map(w=>`<li class="warn">⚠ ${esc(w)}</li>`).join("")}</ul>
+    <p class="small">${t.cost}: RM${r.pet.monthlyCost}${t.perMonth} · ${r.pet.careHrs}h/day</p>
+    ${r.eligible?`<div class="unlock">${t.eligibleMeal(r.pet.mealRM)}<br>`+
+      (hasClaimed(r.pet.id)?`<span class="small">${t.claimed}</span>`
+        :`<button type="button" class="secondary" data-claim="${r.pet.id}">${t.claim}</button>`)+`</div>`
+      :`<p class="small">${t.notEligible}</p>`}</article>`;
+  });
+  if(!ranked.slice(0,3).some(r=>r.eligible)) html+=`<div class="unlock">${t.weak}</div>`;
+  document.getElementById("out").innerHTML=html;
+  document.getElementById("allPets").innerHTML=
+    `<div class="tablewrap"><table><tr><th>${t.pet}</th><th>${t.type}</th><th>${t.trait}</th><th>${t.cost}</th><th>${t.meal}</th><th>%</th></tr>`+
+    ranked.map(r=>`<tr><td>${r.pet.emoji} ${esc(r.pet.name)}</td><td>${esc(lang==="urd"?r.pet.kindUrd:lang==="ur"?r.pet.kindUr:r.pet.kind)}</td><td>${esc(lang==="urd"?r.pet.traitUrd:lang==="ur"?r.pet.traitUr:r.pet.trait)}</td><td>RM${r.pet.monthlyCost}</td><td>RM${r.pet.mealRM}</td><td>${Math.floor(r.p*100)}%</td></tr>`).join("")+`</table></div>`;
+}
+function setLang(l){
+  lang=T[l]?l:"en"; const t=T[lang];
+  document.documentElement.lang=lang==="en"?"en":"ur";
+  document.documentElement.dir=lang==="urd"?"rtl":"ltr";
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+  document.getElementById("lede").textContent=t.lede;
+  document.getElementById("home-h").textContent=t.homeH;
+  document.getElementById("all-h").textContent=t.allH;
+  document.getElementById("fund-h").textContent=t.fundH;
+  document.getElementById("fundText").textContent=t.fund;
+  document.getElementById("honesty").textContent=t.honesty;
+  document.getElementById("findBtn").textContent=t.find;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t[el.dataset.i18n]||el.textContent;});
+  render();
+}
+if(typeof document!=="undefined"&&document.getElementById){
+  document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+  document.getElementById("findBtn").addEventListener("click",render);
+  document.getElementById("out").addEventListener("click",e=>{
+    const b=e.target.closest?e.target.closest("[data-claim]"):null;
+    if(b)claimMeal(b.dataset.claim);
+  });
+  setLang("en");
+}
+</script>
+</body>
+</html>
