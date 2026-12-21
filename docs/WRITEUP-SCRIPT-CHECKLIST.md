@@ -66,12 +66,26 @@ fur good."
 - [x] Kaggle account + competition joined (21 Dec 2026)
 - [x] App v3 (Urdu/English, explanations, simulated sponsor, claim guard)
 - [x] ML pipeline + notebook + evaluation (synthetic, honest)
-- [x] QA 43/43, security review, writeup draft, voiceover script
+- [x] QA 53/53 (Phase 17), security review, writeup draft, voiceover script
+- [x] Phase 17 final audit: 6 fixes local, hosting live verified, real metrics NONE claimed (docs/PHASE17-REPORT.md)
+- [ ] Push Phase 17 fixes to GitHub Pages (needs user approval — externally visible)
 - [x] Phase 16: metrics reproduced identical, Urdu script+RTL, per-pet sponsor claim integrity, CSP script hash, real-data pipeline ready (docs/PHASE16-REPORT.md)
 - [ ] Real-data run on Kaggle (attach competition starter data, run ml/real_data_pipeline.py; report separately from synthetic)
-- [ ] Free hosting live link (GitHub Pages/Netlify — needs user account tap)
+- [x] Free hosting live link — GitHub Pages https://hamaddin1.github.io/pawmatch-fund/ (repo https://github.com/hamaddin1/pawmatch-fund, verified live 21 Dec 2026 ~16:12 PKT, title "PawMatch Fund — AI Fur Good demo")
 - [ ] Kaggle identity verification (user's own ID — user step)
 - [ ] Notebook uploaded public on Kaggle + run end-to-end there
 - [ ] Demo video recorded (boy voiceover) + YouTube upload
-- [ ] Screenshots/cover, final writeup ≤1,500 words, cost-per-1,000-users table
+- [ ] Screenshots/cover, final writeup ≤1,500 words
+- [x] Cost-per-1,000-users table (below, 21 Dec 2026)
 - [ ] Submit — ONLY with user approval
+
+---
+# Cost per 1,000 users (Budget Deployment evidence, 21 Dec 2026)
+| Item | Cost per 1,000 users | Basis |
+|---|---|---|
+| Static hosting (GitHub Pages) | $0 | Free public Pages hosting; single ~22 KB HTML file |
+| AI inference | $0 | Logistic regression runs in-browser on the adopter's phone; no server, no paid API |
+| Database / auth | $0 | Demo claim record is per-device localStorage (simulated sponsor, labelled) |
+| Bandwidth | $0 | ~22 KB page; 1,000 loads ≈ 22 MB, inside free Pages limits |
+| **Total** | **$0 / 1,000 users** | Real-money version would add a sponsor ledger server — not claimed in demo |
+Live demo: https://hamaddin1.github.io/pawmatch-fund/

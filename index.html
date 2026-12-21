@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ff1Gw0ZebaqZIunRyUq5mWF3COOYGwyBKiFGb2pdFcw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-b2MQJuAXSHH7GVHndazvxlB1p+NUEvlebN5B3h+KFPA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>PawMatch Fund — AI Fur Good demo</title>
+<meta name="description" content="PawMatch Fund: AI pet matching for PetFinder.my AI Fur Good — top-3 rescue pet matches with explanations, simulated sponsor meal, runs fully on your phone.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
 <style>
 :root{--ink:#26221d;--muted:#6f675c;--brand:#e86a17;--brand-dark:#c2540e;--bg:#fff8f0;--card:#fff;--line:#f0e2d3;--good:#1e7d4f;--warn:#9a3412}
 *{box-sizing:border-box}
@@ -64,9 +66,9 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 <label><span data-i18n="experience"></span>
 <select id="exp"><option value="0" data-i18n="first"></option><option value="1" data-i18n="some"></option><option value="2" data-i18n="experienced"></option></select></label>
 <label><span data-i18n="hours"></span>
-<input id="hrs" type="number" min="0" max="16" step="0.5" value="3"></label>
+<input id="hrs" type="number" inputmode="decimal" min="0" max="16" step="0.5" value="3"></label>
 <label><span data-i18n="budget"></span>
-<input id="bud" type="number" min="0" max="2000" step="10" value="150"></label>
+<input id="bud" type="number" inputmode="numeric" min="0" max="2000" step="10" value="150"></label>
 </div>
 <button type="button" id="findBtn"></button>
 <div id="out" aria-live="polite"></div>
@@ -121,7 +123,6 @@ whyTime:()=>"your daily time covers the care needed",whyExp:()=>"your experience
 warnBudget:()=>"monthly cost is above your budget",warnKids:()=>"not yet proven with young kids",
 warnTime:()=>"needs more daily time than you have",warnExp:()=>"needs a more experienced owner",
 warnHome:()=>"your home may be too small for this pet",warnEnergy:()=>"energy level differs a lot from yours",
-strong:(n,rm)=>`🎉 Strong match with <b>${n}</b> — eligible for <b>RM${rm}</b> of sponsor-funded shelter food (simulated in this demo).`,
 weak:"No strong match yet (60%+ needed), so no sponsor meal eligibility this time. A closer fit protects both you and the pet.",
 claim:"Claim sponsor meal (demo)",claimed:"Meal already claimed for this pet (demo record saved on this device).",
 pet:"Pet",type:"Type",trait:"Temperament",meal:"Meal",eligibleMeal:rm=>`Eligible for RM${rm} sponsor meal (simulated).`,notEligible:"Below 60% — no sponsor meal eligibility for this pet."},
@@ -142,7 +143,6 @@ whyTime:()=>"aap ka roz ka waqt dekh-bhaal ke liye kaafi hai",whyExp:()=>"aap ka
 warnBudget:()=>"mahana kharcha budget se zyada hai",warnKids:()=>"chhotay bachon ke saath abhi proven nahi",
 warnTime:()=>"aap ke waqt se zyada dekh-bhaal chahiye",warnExp:()=>"zyada tajurba-kaar malik chahiye",
 warnHome:()=>"aap ka ghar is pet ke liye chhota ho sakta hai",warnEnergy:()=>"energy level aap se bohat mukhtalif hai",
-strong:(n,rm)=>`🎉 <b>${n}</b> ke saath strong match — <b>RM${rm}</b> sponsor khana eligible hai (demo mein simulated).`,
 weak:"Abhi strong match nahi (60%+ chahiye), is liye sponsor khana eligible nahi. Behtar fit aap aur pet dono ki hifazat karta hai.",
 claim:"Sponsor khana claim karen (demo)",claimed:"Is pet ka khana pehle claim ho chuka hai (record is device par save hai).",
 pet:"Pet",type:"Qisam",trait:"Mizaj",meal:"Khana",eligibleMeal:rm=>`RM${rm} sponsor khana eligible hai (simulated).`,notEligible:"60% se kam — is pet ke liye sponsor khana eligible nahi."},
@@ -163,7 +163,6 @@ whyTime:()=>"آپ کا روز کا وقت دیکھ بھال کے لیے کافی
 warnBudget:()=>"ماہانہ خرچ بجٹ سے زیادہ ہے",warnKids:()=>"چھوٹے بچوں کے ساتھ ابھی ثابت نہیں",
 warnTime:()=>"آپ کے وقت سے زیادہ دیکھ بھال چاہیے",warnExp:()=>"زیادہ تجربہ کار مالک چاہیے",
 warnHome:()=>"آپ کا گھر اس پالتو کے لیے چھوٹا ہو سکتا ہے",warnEnergy:()=>"توانائی کی سطح آپ سے بہت مختلف ہے",
-strong:(n,rm)=>`🎉 <b>${n}</b> کے ساتھ مضبوط میچ — <b>RM${rm}</b> اسپانسر کھانا اہل ہے (ڈیمو میں simulated)۔`,
 weak:"ابھی مضبوط میچ نہیں (60%+ چاہیے)، اس لیے اسپانسر کھانا اہل نہیں۔ بہتر فٹ آپ اور پالتو دونوں کی حفاظت کرتا ہے۔",
 claim:"اسپانسر کھانا کلیم کریں (ڈیمو)",claimed:"اس پالتو کا کھانا پہلے کلیم ہو چکا ہے (ریکارڈ اس ڈیوائس پر محفوظ ہے)۔",
 pet:"پالتو",type:"قسم",trait:"مزاج",meal:"کھانا",
@@ -216,7 +215,8 @@ function claimMeal(id,user){
   const u=user?clampUser(user):readUser();
   if(scorePet(pet,u,T.en).p<0.6)return false; // ineligible: invalid claim
   try{localStorage.setItem(claimKey(id),JSON.stringify(
-    {pet:id,at:new Date().toISOString(),status:"simulated-claimed",mealRM:pet.mealRM}));}catch(e){}
+    {pet:id,at:new Date().toISOString(),status:"simulated-claimed",mealRM:pet.mealRM}));}
+  catch(e){return false;} // storage unavailable: do not claim success
   render(); return true;
 }
 
@@ -243,12 +243,12 @@ function render(){
   if(!ranked.slice(0,3).some(r=>r.eligible)) html+=`<div class="unlock">${t.weak}</div>`;
   document.getElementById("out").innerHTML=html;
   document.getElementById("allPets").innerHTML=
-    `<div class="tablewrap"><table><tr><th>${t.pet}</th><th>${t.type}</th><th>${t.trait}</th><th>${t.cost}</th><th>${t.meal}</th><th>%</th></tr>`+
+    `<div class="tablewrap"><table><tr><th scope="col">${t.pet}</th><th scope="col">${t.type}</th><th scope="col">${t.trait}</th><th scope="col">${t.cost}</th><th scope="col">${t.meal}</th><th scope="col">%</th></tr>`+
     ranked.map(r=>`<tr><td>${r.pet.emoji} ${esc(r.pet.name)}</td><td>${esc(lang==="urd"?r.pet.kindUrd:lang==="ur"?r.pet.kindUr:r.pet.kind)}</td><td>${esc(lang==="urd"?r.pet.traitUrd:lang==="ur"?r.pet.traitUr:r.pet.trait)}</td><td>RM${r.pet.monthlyCost}</td><td>RM${r.pet.mealRM}</td><td>${Math.floor(r.p*100)}%</td></tr>`).join("")+`</table></div>`;
 }
 function setLang(l){
   lang=T[l]?l:"en"; const t=T[lang];
-  document.documentElement.lang=lang==="en"?"en":"ur";
+  document.documentElement.lang=lang==="en"?"en":lang==="ur"?"ur-Latn":"ur";
   document.documentElement.dir=lang==="urd"?"rtl":"ltr";
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
   document.getElementById("lede").textContent=t.lede;

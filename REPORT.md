@@ -65,3 +65,9 @@ join + notebook/app aage badhaye. Deadline door hai (28 Feb), slow lane theek ha
 - Real starter data exists (Adoption Prediction/Pawpularity) lekin Kaggle account ke baghair download nahi; real metrics abhi NONE claimed. ml/real_data_pipeline.py tayyar, Kaggle notebook mein data attach karke chalega.
 - 9 bugs fix: per-pet sponsor eligibility/claim, invalid+ineligible claim reject, claim status record, Urdu script+RTL (3 languages), pet translations, inline handlers khatam + CSP script hash, % floor, table mobile wrap.
 - QA 43/43 pass. Hosting abhi nahi, submission nahi, paisa $0. Detail docs/PHASE16-REPORT.md.
+
+## Update 21 Dec 2026 — Phase 17 final audit
+- Hosting LIVE verified: https://hamaddin1.github.io/pawmatch-fund/ (repo hamaddin1/pawmatch-fund public, cost/1,000 users $0).
+- ML reproduced byte-identical again (synthetic ROC-AUC 0.889246, P@3 0.900). Real metrics NONE claimed; pipeline local run NOT FOUND verified.
+- 6 issues fix local (ur-Latn, inputmode, meta/favicon, claim storage-failure honesty, th scope, dead strings); CSP hash updated; QA 53/53 pass 0 fail 0 skip.
+- Fixes push pending user approval (live = Phase 16 build). NOT competition-ready: notebook upload, real-data run, demo video, ID verification, screenshots baaki. Detail docs/PHASE17-REPORT.md. Paisa $0, submission nahi.

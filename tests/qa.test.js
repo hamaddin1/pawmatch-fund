@@ -72,6 +72,22 @@ check("boundary budget=0/hrs=16 no crash", rankPets({home:2,act:2,kids:2,exp:2,h
 check("missing fields clamped", rankPets({}).length===6);
 check("table wrapped for mobile overflow", /tablewrap/.test(html));
 
+// --- Phase 17 tests ---
+check("meta description + favicon present", /name="description"/.test(html) && /rel="icon"/.test(html));
+check("mobile inputmode on numeric fields", /id="hrs"[^>]*inputmode="decimal"/.test(html) && /id="bud"[^>]*inputmode="numeric"/.test(html));
+check("table headers scoped", /scope="col"/.test(html));
+check("Roman Urdu lang tag ur-Latn", (()=>{setLang("ur"); const ok=document.documentElement.lang==="ur-Latn"&&document.documentElement.dir==="ltr"; setLang("en"); return ok;})());
+check("no dead strong strings", !/strong:\(n,rm\)/.test(script));
+check("claim fails honestly when storage unavailable", (()=>{const orig=global.localStorage.setItem;
+  global.localStorage.setItem=()=>{throw new Error("denied");};
+  const r=claimMeal("bella", active); global.localStorage.setItem=orig;
+  return r===false && !hasClaimed("bella");})());
+check("root index.html in sync with app", fs.readFileSync(__dirname+"/../index.html","utf8")===html);
+check("all 3 languages have every key", (()=>{const k=Object.keys(T.en);
+  return ["ur","urd"].every(l=>k.every(key=>key in T[l]));})());
+check("warnings in all languages", ["en","ur","urd"].every(l=>scorePet(PETS[3],calm,T[l]).warn.length>0));
+check("sponsor simulated labelled URD + claim demo labelled", /simulated/.test(T.urd.fund) && /demo|ڈیمو/i.test(T.en.claim+T.ur.claim+T.urd.claim));
+
 console.log(`QA: ${pass+fail} tests, ${pass} passed, ${fail} failed`);
 if (fails.length) console.log("FAILED:", fails.join(" | "));
 process.exit(fail ? 1 : 0);
