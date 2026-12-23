@@ -17,8 +17,8 @@ els.home={value:"0"}; els.act={value:"1"}; els.kids={value:"0"}; els.exp={value:
 els.hrs={value:"3"}; els.bud={value:"150"};
 global.document = { getElementById: el, querySelectorAll: () => [], documentElement: {} };
 
-(0,eval)(script + "\n;globalThis.__x={PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,SAVE_KEY};");
-const {PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,SAVE_KEY} = globalThis.__x;
+(0,eval)(script + "\n;globalThis.__x={PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,validateInputs,checkStale,SAVE_KEY};");
+const {PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,validateInputs,checkStale,SAVE_KEY} = globalThis.__x;
 
 let pass = 0, fail = 0; const fails = [];
 function check(name, cond){ if(cond){pass++;} else {fail++; fails.push(name);} }
@@ -136,6 +136,94 @@ check("p19 model weights unchanged", JSON.stringify(MODEL.w)==="[2.281,1.9214,1.
 check("p19 metrics file unchanged (synthetic ROC-AUC/Precision@3)", (()=>{const m=JSON.parse(fs.readFileSync(__dirname+"/../ml/evaluation_results.json","utf8"));
   const l=m.find(x=>x.model==="logistic_learned"); return Math.abs(l.roc_auc-0.8892462666594464)<1e-12 && l.precision_at_3===0.9;})());
 check("p19 no localStorage.clear anywhere", !/localStorage\.clear/.test(script));
+
+// --- Phase 21: validation, explanations, stale protection, demo label, mobile ---
+els.home.value="0"; els.act.value="1"; els.kids.value="0"; els.exp.value="1"; els.hrs.value="3"; els.bud.value="150";
+setLang("en");
+const vBase={home:0,act:1,kids:0,exp:1,hrs:3,bud:150};
+check("p21 validation accepts valid incl decimal hours", validateInputs({...vBase,hrs:"3.5",bud:"0"}).ok===true);
+check("p21 validation rejects negative hours", validateInputs({...vBase,hrs:"-1"}).ok===false);
+check("p21 validation rejects negative budget", validateInputs({...vBase,bud:"-50"}).ok===false);
+check("p21 validation rejects empty hours/budget", validateInputs({...vBase,hrs:""}).ok===false && validateInputs({...vBase,bud:"  "}).ok===false);
+check("p21 validation rejects non-numeric", validateInputs({...vBase,hrs:"abc"}).ok===false && validateInputs({...vBase,bud:"12x"}).ok===false);
+check("p21 validation rejects excessive hours/budget", validateInputs({...vBase,hrs:"17"}).ok===false && validateInputs({...vBase,bud:"2001"}).ok===false && validateInputs({...vBase,bud:"999999"}).ok===false);
+check("p21 validation rejects scientific/hex notation", validateInputs({...vBase,hrs:"1e1"}).ok===false && validateInputs({...vBase,bud:"0x10"}).ok===false);
+check("p21 validation rejects bad dropdown value", validateInputs({...vBase,home:3}).ok===false && validateInputs({...vBase,kids:""}).ok===false);
+check("p21 validation boundary 0/16 and RM0/RM2000 ok", validateInputs({home:2,act:2,kids:2,exp:2,hrs:16,bud:2000}).ok===true && validateInputs({home:0,act:0,kids:0,exp:0,hrs:0,bud:0}).ok===true);
+check("p21 error messages translated all languages", /0 to 16/.test(T.en.errHours) && /0 se 16/.test(T.ur.errHours) && /[\u0600-\u06FF]/.test(T.urd.errHours) && /RM0 se RM2,000/.test(T.ur.errBudget) && /[\u0600-\u06FF]/.test(T.urd.errBudget));
+check("p21 invalid render keeps old results + error + share disabled", (()=>{const before=els.out.innerHTML;
+  els.hrs.value="-2"; const r=render();
+  const ok=r===false && els.out.innerHTML===before && /0 to 16/.test(els.inputError.textContent) &&
+           els.inputError.hidden===false && els.shareBtn.disabled===true && els.staleNote.hidden===false;
+  els.hrs.value="3"; return ok && render()===true && els.shareBtn.disabled===false && els.inputError.hidden===true;})());
+check("p21 invalid error shown in Roman Urdu and Urdu", (()=>{els.bud.value="";
+  setLang("ur"); const urOk=/Budget mahana/.test(els.inputError.textContent);
+  setLang("urd"); const urdOk=/[\u0600-\u06FF]/.test(els.inputError.textContent);
+  els.bud.value="150"; setLang("en"); return urOk&&urdOk&&els.inputError.hidden===true;})());
+check("p21 stale detection marks outdated + disables share", (()=>{els.bud.value="200"; checkStale();
+  const ok=els.staleNote.hidden===false && /outdated/.test(els.staleNote.textContent) && els.shareBtn.disabled===true;
+  return ok;})());
+check("p21 stale share refused, clipboard untouched", (()=>{let called=false;
+  const p=copyShareLink({writeText:async()=>{called=true;}});
+  return called===false && p instanceof Promise;})());
+check("p21 stale meal claim refused", claimMeal("siti")===false && !hasClaimed("siti"));
+check("p21 stale inputs not persisted over last validated", (()=>{saveState();
+  const s=JSON.parse(store[SAVE_KEY]); return s.user.bud===150;})());
+check("p21 Find recalculates, clears stale, claim works once", (()=>{const r=render();
+  return r===true && els.staleNote.hidden===true && els.shareBtn.disabled===false &&
+         claimMeal("siti")===true && claimMeal("siti")===false;})());
+check("p21 tampered share hash out-of-range rejected", parseShareHash("#m=0,1,0,1,99,150&l=en")===null && parseShareHash("#m=0,1,0,1,3,-5&l=en")===null && parseShareHash("#m=9,1,0,1,3,150")===null);
+check("p21 every pet: all six factors explained, all languages", ["en","ur","urd"].every(l=>
+  rankPets({home:1,act:1,kids:2,exp:0,hrs:2,bud:100},T[l]).every(r=>r.why.length+r.warn.length===6)));
+check("p21 partial home/energy explained (not silent)", (()=>{const r=scorePet(PETS[1],{home:1,act:1,kids:0,exp:2,hrs:6,bud:300},T.en);
+  return r.warn.some(w=>/partly suits/.test(w)) && r.warn.some(w=>/differs somewhat/.test(w));})());
+check("p21 partial budget/time explain coverage %", (()=>{const r=scorePet(PETS[3],{home:2,act:2,kids:0,exp:2,hrs:2,bud:100},T.en);
+  return r.warn.some(w=>/covers about 50%/.test(w)) && r.warn.filter(w=>/covers about/.test(w)).length===2;})());
+check("p21 no-kids factor explained positively", scorePet(PETS[0],calm,T.en).why.some(w=>/no kids at home/.test(w)));
+check("p21 score ceiling honest: perfect fit floors to 86%, never 100", (()=>{const r=scorePet(PETS[0],{home:0,act:0,kids:0,exp:0,hrs:2,bud:100},T.en);
+  return Math.floor(r.p*100)===86 && r.p<0.87;})());
+check("p21 score range/ceiling note all languages", ["en","ur","urd"].every(l=>/86%/.test(T[l].scoreNote) && /60%/.test(T[l].scoreNote)));
+check("p21 lower-score reason rendered", (()=>{render(); return /pull this score down/.test(els.out.innerHTML);})());
+check("p21 DEMO ONLY banner prominent all languages", ["en","ur","urd"].every(l=>{setLang(l);
+  return els.demoBanner.textContent.indexOf("DEMO ONLY — NO REAL DONATION")===0;}) && (setLang("en"),true));
+check("p21 DEMO ONLY label inside sponsor claim area", (()=>{render(); return /DEMO ONLY — NO REAL DONATION/.test(els.out.innerHTML);})());
+check("p21 mobile viewport meta", /name="viewport" content="width=device-width,initial-scale=1"/.test(html));
+check("p21 mobile grid cannot overflow narrow screens", /minmax\(min\(160px,100%\),1fr\)/.test(html));
+check("p21 mobile table scrolls inside wrapper", /\.tablewrap\{overflow-x:auto\}/.test(html));
+check("p21 touch targets at least 44px (secondary buttons)", /button\.secondary\{[^}]*min-height:44px/.test(html));
+check("p21 share/clear actions wrap on narrow screens", /\.actions\{display:flex;flex-wrap:wrap/.test(html));
+check("p21 small-screen breakpoint present", /@media\(max-width:520px\)/.test(html));
+check("p21 inputs 16px font (no mobile auto-zoom)", /select,input\{[^}]*font-size:16px/.test(html));
+check("p21 RTL rules + long share URL wraps", /\[dir=rtl\] th/.test(html) && /#savedNote\{overflow-wrap:anywhere\}/.test(html));
+check("p21 no fixed pixel width wider than a phone", ![...html.matchAll(/(?<!max-)(?<!min-)width:(\d+)px/g)].some(m=>+m[1]>360));
+check("p21 model weights file hash unchanged", (()=>{const c=require("crypto");
+  const h=c.createHash("sha256").update(fs.readFileSync(__dirname+"/../ml/model_weights.json")).digest("hex");
+  return h==="b9ed46dcd37f9b0fd0cb63b08b1469322ffcfb77eaa79892ecbd664eb37936d2";})());
+check("p21 metrics file hash unchanged", (()=>{const c=require("crypto");
+  const h=c.createHash("sha256").update(fs.readFileSync(__dirname+"/../ml/evaluation_results.json")).digest("hex");
+  return h==="0e577981b1053d1d79762f8bebd39b7ef80101ec2ba398d1033bff2f8430c3f0";})());
+check("p21 refresh persistence: saved validated state restores", (()=>{global.location={hash:"",origin:"https://example.test",pathname:"/app/"};
+  els.home.value="2"; els.act.value="2"; els.kids.value="1"; els.exp.value="2"; els.hrs.value="5"; els.bud.value="250";
+  setLang("ur"); saveState(); els.bud.value="150"; els.home.value="0";
+  const l=restoreState(); const ok=l==="ur"&&+els.home.value===2&&+els.bud.value===250;
+  setLang("en"); return ok;})());
+async function p21asyncTests(){
+  global.location={hash:"",origin:"https://example.test",pathname:"/app/"};
+  els.home.value="0"; els.act.value="1"; els.kids.value="0"; els.exp.value="1"; els.hrs.value="3"; els.bud.value="200";
+  setLang("en"); render();
+  let copied=""; const ok1=await copyShareLink({writeText:async t=>{copied=t;}});
+  check("p21 share link carries latest validated inputs + language", ok1===true && copied==="https://example.test/app/#m=0,1,0,1,3,200&l=en");
+  els.bud.value="250"; checkStale(); let called=false;
+  const ok2=await copyShareLink({writeText:async()=>{called=true;}});
+  check("p21 stale share async refused, clipboard untouched", ok2===false && called===false && /outdated/.test(els.savedNote.textContent));
+  render(); copied="";
+  const ok3=await copyShareLink({writeText:async t=>{copied=t;}});
+  check("p21 after Find, share carries updated inputs", ok3===true && /#m=0,1,0,1,3,250&l=en/.test(copied));
+  const parsed=parseShareHash(copied.slice(copied.indexOf("#")));
+  check("p21 shared link reproduces same ranking on another phone", parsed!==null &&
+    JSON.stringify(rankPets(parsed.user).map(r=>r.pet.id))===JSON.stringify(rankPets({home:0,act:1,kids:0,exp:1,hrs:3,bud:250}).map(r=>r.pet.id)));
+}
+
 const p19async = [(async()=>{
     global.location={hash:"",origin:"https://example.test",pathname:"/app/"}; setLang("ur");
     let copied=""; const ok1=await copyShareLink({writeText:async t=>{copied=t;}});
@@ -146,7 +234,7 @@ const p19async = [(async()=>{
     const ok3=await copyShareLink(null);
     check("p19 no clipboard API falls back to showing link", ok3===false && /Share link:/.test(els.savedNote.textContent));
   })()];
-Promise.all(p19async).then(()=>{
+Promise.all(p19async).then(()=>p21asyncTests()).then(()=>{
   console.log(`QA: ${pass+fail} tests, ${pass} passed, ${fail} failed`);
   if (fails.length) console.log("FAILED:", fails.join(" | "));
   process.exit(fail ? 1 : 0);
