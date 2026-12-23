@@ -88,6 +88,12 @@ check("all 3 languages have every key", (()=>{const k=Object.keys(T.en);
 check("warnings in all languages", ["en","ur","urd"].every(l=>scorePet(PETS[3],calm,T[l]).warn.length>0));
 check("sponsor simulated labelled URD + claim demo labelled", /simulated/.test(T.urd.fund) && /demo|ڈیمو/i.test(T.en.claim+T.ur.claim+T.urd.claim));
 
+// --- Kami audit 23 Dec 2026: data-save + multi-device share ---
+check("kami audit: inputs+language saved to localStorage", /localStorage\.setItem\(SAVE_KEY/.test(script));
+check("kami audit: saved state restored on load", /setLang\(restoreState\(\)\)/.test(script));
+check("kami audit: clear saved data", /localStorage\.removeItem\(SAVE_KEY\)/.test(script));
+check("kami audit: share link hash carries inputs", /#m=/.test(script) && /location\.hash\.match/.test(script));
+check("kami audit: root and app index identical", fs.readFileSync(__dirname+"/../index.html","utf8")===html);
 console.log(`QA: ${pass+fail} tests, ${pass} passed, ${fail} failed`);
 if (fails.length) console.log("FAILED:", fails.join(" | "));
 process.exit(fail ? 1 : 0);
