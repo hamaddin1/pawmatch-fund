@@ -6,7 +6,10 @@ const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
 let store = {};
 global.localStorage = {
   getItem: k => (k in store ? store[k] : null),
-  setItem: (k, v) => { store[k] = String(v); }
+  setItem: (k, v) => { store[k] = String(v); },
+  removeItem: k => { delete store[k]; },
+  key: i => Object.keys(store)[i] ?? null,
+  get length(){ return Object.keys(store).length; }
 };
 const els = {};
 function el(id){ return els[id] || (els[id] = {value:"1", innerHTML:"", textContent:"", dataset:{}, addEventListener(){}, setAttribute(){}}); }
@@ -14,8 +17,8 @@ els.home={value:"0"}; els.act={value:"1"}; els.kids={value:"0"}; els.exp={value:
 els.hrs={value:"3"}; els.bud={value:"150"};
 global.document = { getElementById: el, querySelectorAll: () => [], documentElement: {} };
 
-(0,eval)(script + "\n;globalThis.__x={PETS,T,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang};");
-const {PETS,T,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang} = globalThis.__x;
+(0,eval)(script + "\n;globalThis.__x={PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,SAVE_KEY};");
+const {PETS,T,MODEL,rankPets,scorePet,clampUser,esc,claimMeal,hasClaimed,claimStatus,render,setLang,buildShareHash,parseShareHash,shareLink,saveState,restoreState,clearSavedData,copyShareLink,SAVE_KEY} = globalThis.__x;
 
 let pass = 0, fail = 0; const fails = [];
 function check(name, cond){ if(cond){pass++;} else {fail++; fails.push(name);} }
@@ -89,11 +92,62 @@ check("warnings in all languages", ["en","ur","urd"].every(l=>scorePet(PETS[3],c
 check("sponsor simulated labelled URD + claim demo labelled", /simulated/.test(T.urd.fund) && /demo|ڈیمو/i.test(T.en.claim+T.ur.claim+T.urd.claim));
 
 // --- Kami audit 23 Dec 2026: data-save + multi-device share ---
-check("kami audit: inputs+language saved to localStorage", /localStorage\.setItem\(SAVE_KEY/.test(script));
+check("kami audit: inputs+language saved to localStorage", /setItem\(SAVE_KEY/.test(script));
 check("kami audit: saved state restored on load", /setLang\(restoreState\(\)\)/.test(script));
-check("kami audit: clear saved data", /localStorage\.removeItem\(SAVE_KEY\)/.test(script));
-check("kami audit: share link hash carries inputs", /#m=/.test(script) && /location\.hash\.match/.test(script));
+check("kami audit: clear saved data", /removeItem\(SAVE_KEY\)/.test(script) && !/localStorage\.clear\(\)/.test(script));
+check("kami audit: share link hash carries inputs", /#m=/.test(script) && /parseShareHash\(location\.hash\)/.test(script));
 check("kami audit: root and app index identical", fs.readFileSync(__dirname+"/../index.html","utf8")===html);
-console.log(`QA: ${pass+fail} tests, ${pass} passed, ${fail} failed`);
-if (fails.length) console.log("FAILED:", fails.join(" | "));
-process.exit(fail ? 1 : 0);
+
+// --- Phase 19 safe improvements ---
+const p19user = {home:2,act:2,kids:1,exp:2,hrs:5,bud:250};
+check("p19 share hash create carries inputs+language", buildShareHash(p19user,"urd") === "#m=2,2,1,2,5,250&l=urd");
+check("p19 share hash parse round-trip", (()=>{const p=parseShareHash(buildShareHash(p19user,"ur"));
+  return p && p.lang==="ur" && p.user.home===2 && p.user.bud===250 && p.user.hrs===5;})());
+check("p19 old share link without language still parses", (()=>{const p=parseShareHash("#m=0,1,0,1,3,150");
+  return p && p.lang===null && p.user.act===1;})());
+check("p19 invalid share hash rejected", parseShareHash("#m=1,2")===null && parseShareHash("")===null && parseShareHash("#x=1")===null);
+check("p19 share link full URL with language", shareLink("https://example.test/app/",p19user,"ur") === "https://example.test/app/#m=2,2,1,2,5,250&l=ur");
+check("p19 share/clear/note translated Roman Urdu", /Share link copy karen/.test(T.ur.shareBtn) && /Save data clear karen/.test(T.ur.clearBtn) && /is device par save/.test(T.ur.savedNote));
+check("p19 share/clear/note translated Urdu script RTL text", /[\u0600-\u06FF]/.test(T.urd.shareBtn) && /[\u0600-\u06FF]/.test(T.urd.clearBtn) && /[\u0600-\u06FF]/.test(T.urd.savedNote) && /[\u0600-\u06FF]/.test(T.urd.clearConfirm));
+check("p19 device-only duplicate claim explained all languages", /device only/i.test(T.en.savedNote) && /sirf is device par/.test(T.ur.savedNote) && /صرف اس ڈیوائس پر/.test(T.urd.savedNote));
+check("p19 sponsor simulated in saved note all languages", ["en","ur","urd"].every(l=>/simulated/i.test(T[l].savedNote)));
+check("p19 setLang updates share/clear buttons + note (ur-Latn)", (()=>{setLang("ur");
+  const ok=els.shareBtn.textContent===T.ur.shareBtn && els.clearBtn.textContent===T.ur.clearBtn &&
+           els.savedNote.textContent===T.ur.savedNote && document.documentElement.lang==="ur-Latn"; setLang("en"); return ok;})());
+check("p19 setLang updates buttons + RTL (urd)", (()=>{setLang("urd");
+  const ok=els.shareBtn.textContent===T.urd.shareBtn && els.clearBtn.textContent===T.urd.clearBtn &&
+           document.documentElement.dir==="rtl" && document.documentElement.lang==="ur"; setLang("en"); return ok;})());
+check("p19 restore from shared link preserves language+inputs", (()=>{global.location={hash:"#m=2,2,1,2,5,250&l=urd",origin:"https://example.test",pathname:"/app/"};
+  const l=restoreState(); return l==="urd" && +els.home.value===2 && +els.bud.value===250;})());
+check("p19 restore/reload from saved state", (()=>{global.location={hash:"",origin:"https://example.test",pathname:"/app/"};
+  els.home.value="1"; els.act.value="0"; els.kids.value="2"; els.exp.value="1"; els.hrs.value="4"; els.bud.value="200";
+  setLang("ur"); const saved=saveState(); els.home.value="0"; els.bud.value="150";
+  const l=restoreState(); setLang("en");
+  return saved===true && l==="ur" && +els.home.value===1 && +els.bud.value===200 && +els.kids.value===2;})());
+check("p19 clear confirmation cancel keeps data", (()=>{store[SAVE_KEY]="x"; store["pawmatch_claim_milo"]="y"; store["other_site_key"]="keep";
+  const r=clearSavedData(global.localStorage, ()=>false);
+  return r===false && store[SAVE_KEY]==="x" && store["pawmatch_claim_milo"]==="y";})());
+check("p19 clear removes only PawMatch data, unrelated kept", (()=>{let asked="";
+  const r=clearSavedData(global.localStorage, msg=>{asked=msg; return true;});
+  return r===true && !(SAVE_KEY in store) && !("pawmatch_claim_milo" in store) && store["other_site_key"]==="keep" && asked.length>10;})());
+check("p19 storage failure handled honestly", (()=>{const bad={setItem(){throw new Error("denied");},getItem(){throw new Error("denied");},removeItem(){throw new Error("denied");},length:0,key:()=>null};
+  return saveState(bad)===false && restoreState(bad)==="en";})());
+check("p19 model weights unchanged", JSON.stringify(MODEL.w)==="[2.281,1.9214,1.4891,1.3798,0.4738,0.5324]" && MODEL.b===-6.247);
+check("p19 metrics file unchanged (synthetic ROC-AUC/Precision@3)", (()=>{const m=JSON.parse(fs.readFileSync(__dirname+"/../ml/evaluation_results.json","utf8"));
+  const l=m.find(x=>x.model==="logistic_learned"); return Math.abs(l.roc_auc-0.8892462666594464)<1e-12 && l.precision_at_3===0.9;})());
+check("p19 no localStorage.clear anywhere", !/localStorage\.clear/.test(script));
+const p19async = [(async()=>{
+    global.location={hash:"",origin:"https://example.test",pathname:"/app/"}; setLang("ur");
+    let copied=""; const ok1=await copyShareLink({writeText:async t=>{copied=t;}});
+    check("p19 clipboard success shows translated copied note", ok1===true && /&l=ur/.test(copied) && /copy ho gaya/.test(els.savedNote.textContent));
+    setLang("en");
+    const ok2=await copyShareLink({writeText:async ()=>{throw new Error("denied");}});
+    check("p19 clipboard failure falls back to showing link", ok2===false && els.savedNote.textContent.indexOf("Share link: https://")===0);
+    const ok3=await copyShareLink(null);
+    check("p19 no clipboard API falls back to showing link", ok3===false && /Share link:/.test(els.savedNote.textContent));
+  })()];
+Promise.all(p19async).then(()=>{
+  console.log(`QA: ${pass+fail} tests, ${pass} passed, ${fail} failed`);
+  if (fails.length) console.log("FAILED:", fails.join(" | "));
+  process.exit(fail ? 1 : 0);
+});

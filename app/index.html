@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-3nFO1IwmqxrnPFRQWZg2op/yEcwRXqyW1N6iAX2DO3c='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-v9yGGtDGjGKNJi1hcyCflqGuSQI1duofjN+eZAixRWA='; img-src data:; base-uri 'none'; form-action 'none'">
 <title>PawMatch Fund — AI Fur Good demo</title>
 <meta name="description" content="PawMatch Fund: AI pet matching for PetFinder.my AI Fur Good — top-3 rescue pet matches with explanations, simulated sponsor meal, runs fully on your phone.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>">
@@ -127,7 +127,13 @@ warnTime:()=>"needs more daily time than you have",warnExp:()=>"needs a more exp
 warnHome:()=>"your home may be too small for this pet",warnEnergy:()=>"energy level differs a lot from yours",
 weak:"No strong match yet (60%+ needed), so no sponsor meal eligibility this time. A closer fit protects both you and the pet.",
 claim:"Claim sponsor meal (demo)",claimed:"Meal already claimed for this pet (demo record saved on this device).",
-pet:"Pet",type:"Type",trait:"Temperament",meal:"Meal",eligibleMeal:rm=>`Eligible for RM${rm} sponsor meal (simulated).`,notEligible:"Below 60% — no sponsor meal eligibility for this pet."},
+pet:"Pet",type:"Type",trait:"Temperament",meal:"Meal",eligibleMeal:rm=>`Eligible for RM${rm} sponsor meal (simulated).`,notEligible:"Below 60% — no sponsor meal eligibility for this pet.",
+savedNote:"Your inputs and language are saved on this device — reopen the page and your match returns. Use the share link to see the same match on another phone. No server or account. Duplicate sponsor-meal claims are blocked on this device only: clearing browser data, private/incognito mode, or another phone can claim again — there is no server check (simulated demo).",
+shareBtn:"Copy share link (same match on another phone)",clearBtn:"Clear saved data",
+shareCopied:url=>`Share link copied — open it on another phone for the same match: ${url}`,
+shareLinkIs:url=>`Share link: ${url}`,
+clearedNote:"Saved PawMatch data cleared from this device. New inputs will save on this device again.",
+clearConfirm:"Clear saved PawMatch data on this device? Only PawMatch inputs, language and demo meal-claim records are removed. Other websites' data is not touched."},
 ur:{lede:"Apne ghar ke mutabiq rescue pet dhoonden — har strong match par shelter ke liye sponsor khana eligible hota hai. Aap se pehle paisa nahi manga jata.",
 homeH:"Apne ghar ke baare mein batayen",home:"Ghar",apartment:"Apartment",house:"Ghar",yard:"Ghar + sehan",
 activity:"Aap ki activity",calm:"Pur-sukoon",moderate:"Darmiyani",active:"Bohat active",kids:"Ghar mein bachay",none:"Koi nahi",
@@ -147,7 +153,13 @@ warnTime:()=>"aap ke waqt se zyada dekh-bhaal chahiye",warnExp:()=>"zyada tajurb
 warnHome:()=>"aap ka ghar is pet ke liye chhota ho sakta hai",warnEnergy:()=>"energy level aap se bohat mukhtalif hai",
 weak:"Abhi strong match nahi (60%+ chahiye), is liye sponsor khana eligible nahi. Behtar fit aap aur pet dono ki hifazat karta hai.",
 claim:"Sponsor khana claim karen (demo)",claimed:"Is pet ka khana pehle claim ho chuka hai (record is device par save hai).",
-pet:"Pet",type:"Qisam",trait:"Mizaj",meal:"Khana",eligibleMeal:rm=>`RM${rm} sponsor khana eligible hai (simulated).`,notEligible:"60% se kam — is pet ke liye sponsor khana eligible nahi."},
+pet:"Pet",type:"Qisam",trait:"Mizaj",meal:"Khana",eligibleMeal:rm=>`RM${rm} sponsor khana eligible hai (simulated).`,notEligible:"60% se kam — is pet ke liye sponsor khana eligible nahi.",
+savedNote:"Aap ke inputs aur language is device par save hain — page dobara kholen to wahi match wapas aayega. Share link se doosray phone par wahi match dekhen. Koi server ya account nahi. Duplicate sponsor khana claim sirf is device par rukta hai: browser data clear, private/incognito mode, ya doosra phone dobara claim kar sakta hai — server check nahi hai (simulated demo).",
+shareBtn:"Share link copy karen (doosray phone par wahi match)",clearBtn:"Save data clear karen",
+shareCopied:url=>`Share link copy ho gaya — doosray phone par kholen, wahi match milega: ${url}`,
+shareLinkIs:url=>`Share link: ${url}`,
+clearedNote:"Is device se save PawMatch data clear ho gaya. Naye inputs is device par dobara save honge.",
+clearConfirm:"Is device par save PawMatch data clear karen? Sirf PawMatch inputs, language aur demo khana-claim records hatenge. Doosri websites ka data nahi chhua jayega."},
 urd:{lede:"اپنے گھر کے مطابق ریسکیو پالتو تلاش کریں — ہر مضبوط میچ پر شیلٹر کے لیے اسپانسر کھانا اہل ہوتا ہے۔ آپ سے پہلے رقم نہیں مانگی جاتی۔",
 homeH:"اپنے گھر کے بارے میں بتائیں",home:"گھر",apartment:"اپارٹمنٹ",house:"گھر",yard:"گھر + صحن",
 activity:"آپ کی سرگرمی",calm:"پرسکون",moderate:"درمیانی",active:"بہت فعال",kids:"گھر میں بچے",none:"کوئی نہیں",
@@ -168,7 +180,13 @@ warnHome:()=>"آپ کا گھر اس پالتو کے لیے چھوٹا ہو سک�
 weak:"ابھی مضبوط میچ نہیں (60%+ چاہیے)، اس لیے اسپانسر کھانا اہل نہیں۔ بہتر فٹ آپ اور پالتو دونوں کی حفاظت کرتا ہے۔",
 claim:"اسپانسر کھانا کلیم کریں (ڈیمو)",claimed:"اس پالتو کا کھانا پہلے کلیم ہو چکا ہے (ریکارڈ اس ڈیوائس پر محفوظ ہے)۔",
 pet:"پالتو",type:"قسم",trait:"مزاج",meal:"کھانا",
-eligibleMeal:rm=>`RM${rm} اسپانسر کھانا اہل ہے (simulated)۔`,notEligible:"60% سے کم — اس پالتو کے لیے اسپانسر کھانا اہل نہیں۔"}
+eligibleMeal:rm=>`RM${rm} اسپانسر کھانا اہل ہے (simulated)۔`,notEligible:"60% سے کم — اس پالتو کے لیے اسپانسر کھانا اہل نہیں۔",
+savedNote:"آپ کے ان پٹس اور زبان اس ڈیوائس پر محفوظ ہیں — صفحہ دوبارہ کھولیں تو وہی میچ واپس آئے گا۔ شیئر لنک سے دوسرے فون پر وہی میچ دیکھیں۔ کوئی سرور یا اکاؤنٹ نہیں۔ ڈپلیکیٹ اسپانسر کھانا کلیم صرف اس ڈیوائس پر رکتا ہے: براؤزر ڈیٹا صاف کرنا، پرائیویٹ/انکوگنیٹو موڈ، یا دوسرا فون دوبارہ کلیم کر سکتا ہے — سرور چیک نہیں ہے (simulated ڈیمو)۔",
+shareBtn:"شیئر لنک کاپی کریں (دوسرے فون پر وہی میچ)",clearBtn:"محفوظ ڈیٹا صاف کریں",
+shareCopied:url=>`شیئر لنک کاپی ہو گیا — دوسرے فون پر کھولیں، وہی میچ ملے گا: ${url}`,
+shareLinkIs:url=>`شیئر لنک: ${url}`,
+clearedNote:"اس ڈیوائس سے محفوظ PawMatch ڈیٹا صاف ہو گیا۔ نئے ان پٹس اس ڈیوائس پر دوبارہ محفوظ ہوں گے۔",
+clearConfirm:"اس ڈیوائس پر محفوظ PawMatch ڈیٹا صاف کریں؟ صرف PawMatch ان پٹس، زبان اور ڈیمو کھانا کلیم ریکارڈ ہٹیں گے۔ دوسری ویب سائٹس کا ڈیٹا نہیں چھوا جائے گا۔"}
 };
 let lang = "en";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -204,7 +222,7 @@ function scorePet(pet,user,t){
 function rankPets(user,t){return PETS.map(pet=>scorePet(pet,user,t||T.en)).sort((a,b)=>b.p-a.p);}
 
 // Sponsor claim: one claim per pet per device (demo record in localStorage).
-function claimKey(id){return "pawmatch_claim_"+id;}
+function claimKey(id){return CLAIM_PREFIX+id;}
 function hasClaimed(id){try{return !!localStorage.getItem(claimKey(id));}catch(e){return false;}}
 function claimStatus(id){
   try{const v=localStorage.getItem(claimKey(id)); if(!v)return null;
@@ -260,34 +278,80 @@ function setLang(l){
   document.getElementById("fundText").textContent=t.fund;
   document.getElementById("honesty").textContent=t.honesty;
   document.getElementById("findBtn").textContent=t.find;
+  document.getElementById("savedNote").textContent=t.savedNote;
+  document.getElementById("shareBtn").textContent=t.shareBtn;
+  document.getElementById("clearBtn").textContent=t.clearBtn;
   document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t[el.dataset.i18n]||el.textContent;});
   render();
 }
-// Kami audit 23 Dec 2026: inputs+language persist on device (not only
-// sponsor claim); share link carries inputs in the URL hash so a second
-// phone sees the same match without any backend/account.
-const SAVE_KEY="pawmatch_fund_saved_v1", INPUT_IDS=["home","act","kids","exp","hrs","bud"];
-function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lang:lang,user:readUser()}));}catch(e){}}
-function restoreState(){
-  try{const m=location.hash.match(/m=([0-9.,-]+)/);
-    if(m){const v=m[1].split(",").map(Number);
-      if(v.length===INPUT_IDS.length&&v.every(Number.isFinite)){INPUT_IDS.forEach((id,i)=>document.getElementById(id).value=v[i]);return "en";}}}catch(e){}
-  try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+// Kami audit 23 Dec 2026 + Phase 19 safe improvements: inputs+language
+// persist on device; share link carries inputs AND language in the URL
+// hash so a second phone sees the same match in the same language,
+// without any backend/account. Duplicate sponsor-meal claim protection
+// is DEVICE-ONLY (localStorage): clearing browser data, private mode,
+// or another phone can claim again. Sponsor meal stays SIMULATED.
+const SAVE_KEY="pawmatch_fund_saved_v1", CLAIM_PREFIX="pawmatch_claim_",
+      INPUT_IDS=["home","act","kids","exp","hrs","bud"];
+function saveState(storage){try{(storage||localStorage).setItem(SAVE_KEY,JSON.stringify({lang:lang,user:readUser()}));return true;}catch(e){return false;}}
+function buildShareHash(user,l){const u=clampUser(user||readUser());
+  return "#m="+INPUT_IDS.map(id=>u[id]).join(",")+"&l="+(T[l]?l:lang);}
+function parseShareHash(hash){
+  try{const h=String(hash||"");const m=h.match(/m=([0-9.,-]+)/);if(!m)return null;
+    const v=m[1].split(",").map(Number);
+    if(v.length!==INPUT_IDS.length||!v.every(Number.isFinite))return null;
+    const lm=h.match(/[#&]l=(en|ur|urd)\b/);const user={};
+    INPUT_IDS.forEach((id,i)=>user[id]=v[i]);
+    return {user:clampUser(user),lang:lm?lm[1]:null};}catch(e){return null;}
+}
+function shareLink(base,user,l){
+  const b=base||(location.origin+location.pathname);
+  return b+buildShareHash(user,l);
+}
+function savedLang(storage){
+  try{const s=JSON.parse((storage||localStorage).getItem(SAVE_KEY)||"null");
+    return s&&T[s.lang]?s.lang:null;}catch(e){return null;}
+}
+function restoreState(storage){
+  try{const parsed=parseShareHash(location.hash);
+    if(parsed){INPUT_IDS.forEach(id=>document.getElementById(id).value=parsed.user[id]);
+      return parsed.lang||savedLang(storage)||"en";}}catch(e){}
+  try{const s=JSON.parse((storage||localStorage).getItem(SAVE_KEY)||"null");
     if(s&&s.user){INPUT_IDS.forEach(id=>{if(Number.isFinite(+s.user[id]))document.getElementById(id).value=s.user[id];});
       return T[s.lang]?s.lang:"en";}}catch(e){}
   return "en";
 }
-function shareLink(){const u=readUser();return location.origin+location.pathname+"#m="+INPUT_IDS.map(id=>u[id]).join(",");}
+// Clear ONLY PawMatch keys (saved inputs/language + demo claim records).
+// Never wipe all browser storage: unrelated data is not touched.
+function pawMatchKeys(storage){const keys=[];
+  try{for(let i=0;i<storage.length;i++){const k=storage.key(i);
+    if(k===SAVE_KEY||(k&&k.indexOf(CLAIM_PREFIX)===0))keys.push(k);}}catch(e){}
+  return keys;}
+function clearSavedData(storage,confirmFn){
+  const st=storage||localStorage;
+  const ask=confirmFn||(typeof confirm!=="undefined"?confirm:null);
+  if(ask&&!ask(T[lang].clearConfirm))return false; // user cancelled: keep data
+  pawMatchKeys(st).forEach(k=>{try{st.removeItem(k);}catch(e){}});
+  try{st.removeItem(SAVE_KEY);}catch(e){}
+  return true;
+}
+function copyShareLink(clipboard){
+  saveState();const url=shareLink();const t=T[lang];
+  const note=document.getElementById("savedNote");
+  const cb=clipboard||(typeof navigator!=="undefined"?navigator.clipboard:null);
+  if(cb&&cb.writeText){
+    return cb.writeText(url).then(
+      ()=>{note.textContent=t.shareCopied(url);return true;},
+      ()=>{note.textContent=t.shareLinkIs(url);return false;});
+  }
+  note.textContent=t.shareLinkIs(url);return Promise.resolve(false);
+}
 if(typeof document!=="undefined"&&document.getElementById){
   document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{setLang(b.dataset.lang);saveState();}));
   document.getElementById("findBtn").addEventListener("click",()=>{render();saveState();});
   INPUT_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&el.addEventListener)el.addEventListener("change",saveState);});
-  document.getElementById("clearBtn").addEventListener("click",()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}
-    document.getElementById("savedNote").textContent="Saved data cleared. New inputs will save on this device again.";});
-  document.getElementById("shareBtn").addEventListener("click",()=>{saveState();const url=shareLink();
-    const note=document.getElementById("savedNote");
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>note.textContent="Share link copied — open it on another phone for the same match: "+url,()=>note.textContent="Share link: "+url);}
-    else note.textContent="Share link: "+url;});
+  document.getElementById("clearBtn").addEventListener("click",()=>{
+    if(clearSavedData())document.getElementById("savedNote").textContent=T[lang].clearedNote;});
+  document.getElementById("shareBtn").addEventListener("click",()=>{copyShareLink();});
   document.getElementById("out").addEventListener("click",e=>{
     const b=e.target.closest?e.target.closest("[data-claim]"):null;
     if(b)claimMeal(b.dataset.claim);
